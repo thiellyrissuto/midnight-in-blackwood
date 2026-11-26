@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midnight in Blackwood</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sky"></div>
+
+<!-- HOME -->
+<section id="home" class="screen">
+  <div class="home-card">
+    <div class="crest">
+      <svg viewBox="0 0 200 90" aria-hidden="true">
+        <circle cx="160" cy="26" r="16" fill="#f4e7b8"/><circle cx="167" cy="21" r="14" fill="#0b1a2e"/>
+        <path d="M0 90 V60 H14 V46 H26 V60 H34 V34 L44 24 L54 34 V60 H64 V50 H80 V90Z" fill="#071121"/>
+        <path d="M80 90 V40 H92 V20 L98 12 L104 20 V40 H116 V90Z" fill="#0a1830"/>
+        <path d="M116 90 V54 H130 V44 H150 V58 H164 V36 H180 V58 H200 V90Z" fill="#071121"/>
+        <g fill="#f5c542"><rect x="38" y="40" width="4" height="5"/><rect x="46" y="48" width="4" height="5"/><rect x="95" y="28" width="5" height="6"/><rect x="96" y="50" width="4" height="5"/><rect x="134" y="50" width="4" height="5"/><rect x="168" y="44" width="4" height="5"/><rect x="18" y="52" width="4" height="4"/><rect x="186" y="64" width="4" height="4"/></g>
+        <circle cx="98" cy="31" r="4" fill="none" stroke="#d4a94f" stroke-width="1.2"/>
+      </svg>
+    </div>
+    <h1>Midnight in <span>Blackwood</span></h1>
+    <p class="tag">A crime happened in the city tonight. Who did it, where, and with what?</p>
+
+    <div id="homeChoices" class="choices">
+      <div class="panel">
+        <h2>Create a room</h2>
+        <label>Your name<input id="createName" maxlength="16" autocomplete="off" placeholder="e.g. Thi"></label>
+        <label>Number of players
+          <select id="createCount"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        </label>
+        <button id="createBtn" class="btn gold">Create a room</button>
+      </div>
+      <div class="panel">
+        <h2>Join a room</h2>
+        <label id="joinCodeLabel">Room code<input id="joinCode" maxlength="4" autocomplete="off" placeholder="ABCD" style="text-transform:uppercase"></label>
+        <label>Your name<input id="joinName" maxlength="16" autocomplete="off" placeholder="e.g. Gui"></label>
+        <button id="joinBtn" class="btn gold">Join a room</button>
+      </div>
+    </div>
+    <div id="inviteJoin" class="choices hidden">
+      <div class="panel wide">
+        <h2>You are invited to room <span id="inviteCode" class="code"></span></h2>
+        <p id="inviteInfo" class="muted"></p>
+        <label>Your name<input id="inviteName" maxlength="16" autocomplete="off" placeholder="Type your name"></label>
+        <button id="inviteBtn" class="btn gold">Join the game</button>
+      </div>
+    </div>
+    <p id="homeMsg" class="msg"></p>
+  </div>
+</section>
+
+<!-- LOBBY -->
+<section id="lobby" class="screen hidden">
+  <div class="home-card">
+    <h1 class="small">Midnight in <span>Blackwood</span></h1>
+    <p class="muted">Room <span id="lobbyCode" class="code"></span></p>
+    <div class="invite-box">
+      <input id="inviteLink" readonly>
+      <button class="btn gold copy-invite">Copy invite link</button>
+    </div>
+    <h3 id="lobbyCount"></h3>
+    <ul id="lobbyPlayers" class="lobby-players"></ul>
+    <button id="startBtn" class="btn green big hidden">Start the game</button>
+    <p id="lobbyMsg" class="msg"></p>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen hidden">
+  <header id="topbar">
+    <div class="brand">Midnight in <span>Blackwood</span></div>
+    <div class="room-chip">Room <b id="gameCode"></b> <button class="btn tiny copy-invite">Copy invite link</button></div>
+    <div id="turnBanner" class="turn-banner"></div>
+    <div id="timer" class="timer">05:00</div>
+    <button id="soundBtn" class="btn tiny" title="Sound on/off">🔊 Sound</button>
+  </header>
+
+  <aside id="left">
+    <h3>Suspects</h3>
+    <div id="suspectGallery" class="gallery g3"></div>
+    <h3>Weapons</h3>
+    <div id="weaponGallery" class="gallery g3"></div>
+    <h3>My case file <small>(only you can see this)</small></h3>
+    <div id="placeSheet" class="place-sheet"></div>
+    <div class="legend"><span class="lg yes">✓ correct</span><span class="lg no">✗ wrong</span><span class="lg">not tested</span></div>
+    <label class="notes-label">My notes<textarea id="notes" placeholder="Write your ideas here…"></textarea></label>
+    <div id="myGuesses" class="my-guesses"></div>
+  </aside>
+
+  <main id="center">
+    <div id="boardWrap">
+      <svg id="board" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div id="diceStage" class="hidden"><div id="die" class="die"></div></div>
+    </div>
+
+    <div id="controls">
+      <div class="ctrl-row">
+        <button id="rollBtn" class="btn green roll">🎲 Roll the dice</button>
+        <div id="movesLeft" class="moves-left">—</div>
+        <form id="moveForm" class="move-form" autocomplete="off">
+          <label for="moveInput">Write your move</label>
+          <div class="row"><input id="moveInput" maxlength="200" placeholder="Example: I want to go up."><button class="btn gold" id="moveBtn">Move</button></div>
+        </form>
+        <div class="side-btns">
+          <button id="guessBtn" class="btn purple" disabled>🔎 Make a guess</button>
+          <button id="endBtn" class="btn ghost">End turn</button>
+        </div>
+      </div>
+      <form id="guessForm" class="guess-form hidden" autocomplete="off">
+        <label for="guessInput">Write your guess (who, where, with what)</label>
+        <div class="row"><input id="guessInput" maxlength="300" placeholder="Example: I think it was the Chef in the Library with the Rope."><button class="btn purple">Send my guess</button></div>
+      </form>
+      <div id="feedback" class="feedback"></div>
+    </div>
+  </main>
+
+  <aside id="right">
+    <h3>Case log</h3>
+    <div id="log" class="log"></div>
+    <h3>Chat</h3>
+    <div id="chat" class="chat"></div>
+    <form id="chatForm" class="chat-form" autocomplete="off">
+      <input id="chatInput" maxlength="300" placeholder="Type a message…"><button class="btn tiny gold">Send</button>
+    </form>
+  </aside>
+</section>
+
+<!-- VICTORY -->
+<div id="victory" class="hidden">
+  <div class="v-inner">
+    <div id="vTitle" class="v-title"></div>
+    <div class="envelope">
+      <div class="env-back"></div>
+      <div id="vCards" class="v-cards"></div>
+      <div class="env-front"><span>CONFIDENTIAL</span></div>
+      <div class="env-flap"></div>
+    </div>
+    <p id="vText" class="v-text"></p>
+    <button id="againBtn" class="btn green big">Play again</button>
+    <p id="vWait" class="muted"></p>
+    <button id="vClose" class="btn tiny ghost">See the board</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="board.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
